@@ -1,3 +1,8 @@
+---
+origin_lane: qompassai
+content_label: sfw
+---
+
 # 2026-10-11 — Overnight campaign pass: fragment state documented, scaffold manifests, .gitignore typo fixed
 
 Facts established during the overnight completion pass (verified on primo):

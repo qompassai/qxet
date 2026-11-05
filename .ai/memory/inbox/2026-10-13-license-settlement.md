@@ -1,3 +1,8 @@
+---
+origin_lane: qompassai
+content_label: sfw
+---
+
 # 2026-10-13 — License settled: Apache-2.0
 
 - Owner ruled Apache-2.0 (2026-10-13), closing the open license question
