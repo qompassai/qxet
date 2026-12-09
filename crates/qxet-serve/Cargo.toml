@@ -1,0 +1,27 @@
+[package]
+name = "qxet-serve"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "MCP + A2A faces for the qxet content-addressed store (modern era only, 2026-07-28)"
+
+[lib]
+name = "qxet_serve"
+path = "src/lib.rs"
+
+[[bin]]
+name = "qxet-serve"
+path = "src/main.rs"
+
+[dependencies]
+qxet-core = { path = "../qxet-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Fleet pin (D-113): one rmcp version across every estate server;
+# bumps are single fleet events. Modern era only — see src/guard.rs.
+rmcp = { version = "=3.8.0", default-features = false, features = ["server"] }
+tokio = { version = "1", features = ["io-std", "io-util", "macros", "rt-multi-thread", "sync", "time"] }
+toml = "0.9"
+
+[dev-dependencies]
+tempfile = "3"
