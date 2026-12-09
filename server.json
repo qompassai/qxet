@@ -1,0 +1,42 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "ai.qompass/generated-from": {
+        "date": "2026-12-09",
+        "generator": "qxet-serve card (in-tree generator, from live tools/list)",
+        "sourceCommit": "cdc08fab60fb506049a7c188ad5ff0bc8ab963a5"
+      },
+      "ai.qompass/identity": {
+        "about": "https://qompass.ai/about",
+        "contact": "mailto:map@qompass.ai",
+        "cratesIoMaintainer": "https://crates.io/users/PhaedrusFlow",
+        "githubMaintainer": "https://github.com/PhaedrusFlow",
+        "githubOrganization": "https://github.com/qompassai",
+        "mcpCatalog": "https://qompass.ai/solutions/mcp-servers/",
+        "orcid": "https://orcid.org/0000-0002-0302-4812",
+        "publisher": "Qompass AI",
+        "zenodoCommunity": "https://zenodo.org/communities/qompassai"
+      }
+    }
+  },
+  "description": "Content-addressed store for large binary artifacts: FastCDC chunking, SHA-256-addressed deduplicated chunks, hash-verified fail-closed reads. MCP server (modern era only, 2026-07-28) with an A2A face; the qxet CLI surface is preserved whole in qxet-cli.",
+  "name": "ai.qompass/qxet",
+  "packages": [
+    {
+      "identifier": "qxet-serve",
+      "registryType": "cargo",
+      "transport": {
+        "type": "stdio"
+      },
+      "version": "0.2.0"
+    }
+  ],
+  "repository": {
+    "source": "github",
+    "url": "https://github.com/qompassai/qxet"
+  },
+  "title": "Qxet",
+  "version": "0.2.0",
+  "websiteUrl": "https://qompass.ai/solutions/mcp-servers/"
+}

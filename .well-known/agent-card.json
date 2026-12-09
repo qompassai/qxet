@@ -1,0 +1,90 @@
+{
+  "capabilities": {
+    "extensions": [
+      {
+        "description": "Qxet's primary face is an MCP server over stdio (modern era only). The params carry the invocation facts a client-config generator needs to wire the server from the card alone. Qxet also speaks A2A: the JSON-RPC interface in supportedInterfaces accepts message/send tasks whose data part names an MCP tool ({tool, arguments}); the same operations back both faces.",
+        "params": {
+          "generatedFrom": {
+            "date": "2026-12-09",
+            "generator": "qxet-serve card (in-tree generator, from live tools/list)",
+            "sourceCommit": "cdc08fab60fb506049a7c188ad5ff0bc8ab963a5"
+          },
+          "implementation": "mcp",
+          "interface": "mcp",
+          "invocation": {
+            "args": [
+              "mcp"
+            ],
+            "command": "qxet-serve",
+            "protocolEra": "2026-07-28",
+            "transport": "stdio"
+          },
+          "registryName": "ai.qompass/qxet"
+        },
+        "required": false,
+        "uri": "https://qompass.ai/extensions/mcp-interface/v1"
+      }
+    ],
+    "pushNotifications": false,
+    "streaming": false
+  },
+  "defaultInputModes": [
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "application/json"
+  ],
+  "description": "Content-addressed store for large binary artifacts (model weights, datasets, checkpoints): FastCDC content-defined chunking, every chunk addressed by SHA-256 and deduplicated, JSON manifests whose ID is the SHA-256 of their canonical form, and reads that rehash every chunk and fail closed. This card is a discovery record and capability manifest for catalogues, registries, and client-config generators; qxet-serve speaks MCP over stdio (modern era only, 2026-07-28) and A2A over HTTP JSON-RPC, both over the same operations as the qxet CLI.",
+  "documentationUrl": "https://github.com/qompassai/qxet",
+  "name": "Qxet",
+  "provider": {
+    "organization": "Qompass AI",
+    "url": "https://qompass.ai"
+  },
+  "skills": [
+    {
+      "description": "Content-addressed storage of large binary artifacts: create a store, put files (FastCDC chunking, SHA-256 chunk addressing, dedup), get them back with per-chunk hash verification, and list what a store holds (qxet store_init, store_put, store_get, store_list).",
+      "id": "store-operations",
+      "name": "Store operations",
+      "tags": [
+        "content-addressed-storage",
+        "artifacts",
+        "cas"
+      ],
+      "tools": [
+        "store_init",
+        "store_put",
+        "store_get",
+        "store_list"
+      ]
+    },
+    {
+      "description": "Store integrity and hygiene: full rehash verification of every chunk against every manifest, garbage collection of unreferenced chunks (dry-run by default), and the selftest positive control (qxet store_verify, store_gc, selftest).",
+      "id": "verify-and-collect",
+      "name": "Verify and collect",
+      "tags": [
+        "content-addressed-storage",
+        "artifacts",
+        "cas"
+      ],
+      "tools": [
+        "store_verify",
+        "store_gc",
+        "selftest"
+      ]
+    }
+  ],
+  "supportedInterfaces": [
+    {
+      "protocolBinding": "https://qompass.ai/extensions/mcp-interface/v1",
+      "protocolVersion": "1.0",
+      "url": "qxet-serve mcp (stdio)"
+    },
+    {
+      "protocolBinding": "JSON-RPC",
+      "protocolVersion": "1.0",
+      "url": "http://127.0.0.1:8735/"
+    }
+  ],
+  "version": "0.2.0"
+}
