@@ -1,9 +1,9 @@
 {
   "description": "Content-addressed store for large binary artifacts (model weights, datasets, checkpoints). MCP server (modern era only, 2026-07-28) with an A2A face over the same operations.",
   "generatedFrom": {
-    "date": "2026-12-09",
+    "date": "2026-12-11",
     "generator": "qxet-serve card (in-tree generator, from live tools/list)",
-    "sourceCommit": "cdc08fab60fb506049a7c188ad5ff0bc8ab963a5"
+    "sourceCommit": "35e19acfae41b5e1d4095d57c52d962171beafdf"
   },
   "name": "ai.qompass/qxet",
   "repository": {
@@ -98,6 +98,11 @@
       "name": "store_get"
     },
     {
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://qxet/store-manifest"
+        }
+      },
       "annotations": {
         "destructiveHint": false,
         "idempotentHint": true,

@@ -33,6 +33,12 @@ use crate::guard;
 /// verify or gc over a large store may take a while.
 const CALL_TIMEOUT: Duration = Duration::from_secs(120);
 
+/// The server's name in the MCP `serverInfo` — the one identity
+/// the live face and every derived artefact (src/card.rs) share.
+/// The agent card's `name` is this name, never the product's
+/// display title: gunsmith verify compares the two.
+pub const SERVER_NAME: &str = "qxet-serve";
+
 /// The tool names, in brief order.
 pub const TOOL_NAMES: [&str; 7] = [
     "store_init",
@@ -156,7 +162,7 @@ pub struct QxetServer {
 impl ServerHandler for QxetServer {
     fn get_info(&self) -> InitializeResult {
         let mut server_info = Implementation::default();
-        server_info.name = "qxet-serve".to_string();
+        server_info.name = SERVER_NAME.to_string();
         server_info.version = env!("CARGO_PKG_VERSION").to_string();
         let mut info = InitializeResult::default();
         info.protocol_version = ProtocolVersion::V_2026_07_28;

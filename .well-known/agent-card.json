@@ -5,9 +5,9 @@
         "description": "Qxet's primary face is an MCP server over stdio (modern era only). The params carry the invocation facts a client-config generator needs to wire the server from the card alone. Qxet also speaks A2A: the JSON-RPC interface in supportedInterfaces accepts message/send tasks whose data part names an MCP tool ({tool, arguments}); the same operations back both faces.",
         "params": {
           "generatedFrom": {
-            "date": "2026-12-09",
+            "date": "2026-12-11",
             "generator": "qxet-serve card (in-tree generator, from live tools/list)",
-            "sourceCommit": "cdc08fab60fb506049a7c188ad5ff0bc8ab963a5"
+            "sourceCommit": "35e19acfae41b5e1d4095d57c52d962171beafdf"
           },
           "implementation": "mcp",
           "interface": "mcp",
@@ -36,7 +36,7 @@
   ],
   "description": "Content-addressed store for large binary artifacts (model weights, datasets, checkpoints): FastCDC content-defined chunking, every chunk addressed by SHA-256 and deduplicated, JSON manifests whose ID is the SHA-256 of their canonical form, and reads that rehash every chunk and fail closed. This card is a discovery record and capability manifest for catalogues, registries, and client-config generators; qxet-serve speaks MCP over stdio (modern era only, 2026-07-28) and A2A over HTTP JSON-RPC, both over the same operations as the qxet CLI.",
   "documentationUrl": "https://github.com/qompassai/qxet",
-  "name": "Qxet",
+  "name": "qxet-serve",
   "provider": {
     "organization": "Qompass AI",
     "url": "https://qompass.ai"
