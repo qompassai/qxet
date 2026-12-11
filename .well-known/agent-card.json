@@ -1,0 +1,71 @@
+{
+  "capabilities": {
+    "extensions": [
+      {
+        "description": "This agent's interface is MCP over stdio, not A2A. The card is a capability manifest and discovery record, not an A2A endpoint declaration; no A2A endpoint exists for this agent. The params carry the invocation facts a client config generator needs to wire this server from the card alone.",
+        "params": {
+          "generatedFrom": {
+            "date": "2026-12-11",
+            "generator": "gunsmith 0.6.0",
+            "sourceCommit": "7064b2c"
+          },
+          "implementation": "rmcp",
+          "interface": "mcp",
+          "invocation": {
+            "args": [
+              "mcp"
+            ],
+            "command": "/opt/qxet/bin/qxet-serve",
+            "protocolEra": "2026-07-28",
+            "transport": "stdio"
+          },
+          "registryName": "ai.qompass/qxet",
+          "tools": [
+            "selftest",
+            "store_gc",
+            "store_get",
+            "store_init",
+            "store_list",
+            "store_put",
+            "store_verify"
+          ]
+        },
+        "required": false,
+        "uri": "https://qompass.ai/extensions/mcp-interface/v1"
+      }
+    ],
+    "pushNotifications": false,
+    "streaming": false
+  },
+  "defaultInputModes": [
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "application/json"
+  ],
+  "description": "Content-addressed store for large binary artifacts (model weights, datasets, checkpoints): FastCDC content-defined chunking, every chunk addressed by SHA-256 and deduplicated, JSON manifests whose ID is the SHA-256 of their canonical form, and reads that rehash every chunk and fail closed. This card is a discovery record and capability manifest for catalogues, registries, and client-config generators; qxet-serve speaks MCP over stdio (modern era only, 2026-07-28) and A2A over HTTP JSON-RPC, both over the same operations as the qxet CLI.",
+  "documentationUrl": "https://github.com/qompassai/qxet",
+  "name": "Qxet",
+  "provider": {
+    "organization": "Qompass AI",
+    "url": "https://qompass.ai"
+  },
+  "skills": [
+    {
+      "description": "selftest: Run the positive control: compose init, put (twice — the second must be idempotent), list, get (byte-exact round trip), verify, and a gc dry run against a throwaway store in the temp dir, and return every check's outcome; store_gc: Collect chunks no manifest references; store_get: Reassemble an artifact by content ID, rehashing every chunk and failing closed on any mismatch (a failed get leaves nothing behind); store_init: Create a qxet content-addressed store in a directory (its; store_list: List every artifact in the store: content ID, recorded name, size, chunk count, distinct stored bytes, and creation time; store_put: Chunk a file with FastCDC, deduplicate its chunks into the store, and record its manifest; store_verify: Rehash every chunk referenced by every manifest and report corruption without stopping at the first problem: artifacts and chunks checked, the corrupt chunk hashes and manifest IDs, and a clean flag (selftest, store_gc, store_get, store_init, store_list, store_put, store_verify).",
+      "id": "qxet-surface",
+      "name": "qxet surface",
+      "tags": [
+        "mcp"
+      ]
+    }
+  ],
+  "supportedInterfaces": [
+    {
+      "protocolBinding": "https://qompass.ai/extensions/mcp-interface/v1",
+      "protocolVersion": "1.0",
+      "url": "/opt/qxet/bin/qxet-serve"
+    }
+  ],
+  "version": "0.2.0"
+}
