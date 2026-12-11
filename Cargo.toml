@@ -1,12 +1,12 @@
 [workspace]
 resolver = "2"
-members = ["crates/qxet-core", "crates/qxet-cli"]
+members = ["crates/qxet-core", "crates/qxet-cli", "crates/qxet-serve"]
 exclude = ["hf_xet", "data"]
 
 [workspace.package]
 edition = "2021"
 license = "Apache-2.0"
-version = "0.1.0"
+version = "0.2.0"
 
 [profile.release]
 lto = "thin"

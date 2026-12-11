@@ -1,0 +1,188 @@
+{
+  "description": "Content-addressed store for large binary artifacts (model weights, datasets, checkpoints). MCP server (modern era only, 2026-07-28) with an A2A face over the same operations.",
+  "generatedFrom": {
+    "date": "2026-12-09",
+    "generator": "qxet-serve card (in-tree generator, from live tools/list)",
+    "sourceCommit": "cdc08fab60fb506049a7c188ad5ff0bc8ab963a5"
+  },
+  "name": "ai.qompass/qxet",
+  "repository": {
+    "source": "github",
+    "url": "https://github.com/qompassai/qxet"
+  },
+  "title": "Qxet",
+  "tools": [
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Create a qxet content-addressed store in a directory (its .qxet/ subdirectory), or open the existing one there. Idempotent: re-initializing a healthy store succeeds and changes nothing; a store built with different chunking parameters is refused (QX-CONFIG).",
+      "inputSchema": {
+        "properties": {
+          "dir": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "dir"
+        ],
+        "type": "object"
+      },
+      "name": "store_init"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Chunk a file with FastCDC, deduplicate its chunks into the store, and record its manifest. Returns the content ID (qxet:<sha256 of the canonical manifest>), name, size, and chunk counts. Storing identical content again is idempotent and writes nothing new.",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "store": {
+            "description": "Store root (.qxet dir) or a directory to discover the store from. Optional: falls back to the serve default (--store / QXET_STORE / config), then discovery from the working directory — the qxet CLI's rule.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "store_put"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Reassemble an artifact by content ID, rehashing every chunk and failing closed on any mismatch (a failed get leaves nothing behind). Destination: `out` (exact file path), or `out_dir` (a directory the artifact's recorded name is written into), or neither (the recorded name in the working directory) — the qxet CLI's shapes.",
+      "inputSchema": {
+        "properties": {
+          "id": {
+            "description": "Content ID: qxet:<sha256> or bare 64-hex.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "out": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "out_dir": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "store": {
+            "description": "Store root (.qxet dir) or a directory to discover the store from. Optional: falls back to the serve default (--store / QXET_STORE / config), then discovery from the working directory — the qxet CLI's rule.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "name": "store_get"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "List every artifact in the store: content ID, recorded name, size, chunk count, distinct stored bytes, and creation time.",
+      "inputSchema": {
+        "properties": {
+          "store": {
+            "description": "Store root (.qxet dir) or a directory to discover the store from. Optional: falls back to the serve default (--store / QXET_STORE / config), then discovery from the working directory — the qxet CLI's rule.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "store_list"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Rehash every chunk referenced by every manifest and report corruption without stopping at the first problem: artifacts and chunks checked, the corrupt chunk hashes and manifest IDs, and a clean flag.",
+      "inputSchema": {
+        "properties": {
+          "store": {
+            "description": "Store root (.qxet dir) or a directory to discover the store from. Optional: falls back to the serve default (--store / QXET_STORE / config), then discovery from the working directory — the qxet CLI's rule.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "store_verify"
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Collect chunks no manifest references. DRY RUN BY DEFAULT: with no `apply` (or apply=false) it only reports orphan counts and bytes; apply=true actually deletes. Refuses to run if any manifest fails to parse, so a partial mark set can never delete live chunks.",
+      "inputSchema": {
+        "properties": {
+          "apply": {
+            "description": "Actually delete orphan chunks. Default false (dry run).",
+            "type": "boolean"
+          },
+          "store": {
+            "description": "Store root (.qxet dir) or a directory to discover the store from. Optional: falls back to the serve default (--store / QXET_STORE / config), then discovery from the working directory — the qxet CLI's rule.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "store_gc"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Run the positive control: compose init, put (twice — the second must be idempotent), list, get (byte-exact round trip), verify, and a gc dry run against a throwaway store in the temp dir, and return every check's outcome. Takes no arguments.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "selftest"
+    }
+  ],
+  "transport": {
+    "args": [
+      "mcp"
+    ],
+    "command": "qxet-serve",
+    "protocolEra": "2026-07-28",
+    "type": "stdio"
+  },
+  "version": "0.2.0"
+}
