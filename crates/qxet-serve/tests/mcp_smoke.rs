@@ -259,7 +259,7 @@ fn mcp_fleet_smoke() {
         "non_object_is_invalid_request",
         resp["error"]["code"] == json!(-32600),
     );
-    let resp = c.request("resources/list", json!({}));
+    let resp = c.request("prompts/list", json!({}));
     b.check(
         "unknown_method_is_method_not_found",
         resp["error"]["code"] == json!(-32601),

@@ -15,7 +15,9 @@
 //!   `-32022` naming the supported versions; the connection and the
 //!   process stay up, so a probe can continue with modern frames.
 //! - unknown methods → `-32601`; only `server/discover`, `ping`,
-//!   `tools/list`, and `tools/call` frames are forwarded.
+//!   `tools/list`, `resources/list`, and `tools/call` frames are
+//!   forwarded, plus `resources/read` frames whose params carry
+//!   a string `uri` (shape-checked here, refused `-32602`).
 //! - notifications (no `id`) are dropped silently — never executed.
 //!
 //! Forwarded `tools/call` frames are shape-normalized: a
@@ -40,6 +42,7 @@ const MAX_LINE_BYTES: usize = 4 * 1024 * 1024;
 const PARSE_ERROR: i32 = -32700;
 const INVALID_REQUEST: i32 = -32600;
 const METHOD_NOT_FOUND: i32 = -32601;
+const INVALID_PARAMS: i32 = -32602;
 const UNSUPPORTED_PROTOCOL_VERSION: i32 = -32022;
 
 /// Stdout shared by the guard (its own error frames) and the pump
@@ -166,8 +169,14 @@ fn classify(line: &[u8]) -> Action {
                 .map_or(Value::Null, |v| Value::String(v.to_string()));
             Action::Respond(unsupported_version_frame(id, requested))
         }
-        "server/discover" | "ping" | "tools/list" => Action::Forward(normalize_params(value)),
+        "server/discover" | "ping" | "tools/list" | "resources/list" => {
+            Action::Forward(normalize_params(value))
+        }
         "tools/call" => Action::Forward(normalize_call(value)),
+        "resources/read" => match validate_read(object) {
+            Ok(()) => Action::Forward(value),
+            Err(message) => Action::Respond(error_frame(id, INVALID_PARAMS, message)),
+        },
         _ => Action::Respond(error_frame(id, METHOD_NOT_FOUND, "method not found")),
     }
 }
@@ -199,6 +208,21 @@ fn params_map(value: &mut Value) -> &mut serde_json::Map<String, Value> {
         .get_mut("params")
         .and_then(Value::as_object_mut)
         .expect("params normalized to an object")
+}
+
+/// Shape-check a `resources/read` frame: params must carry a
+/// non-empty string `uri`, or the read is refused here with
+/// the baseline `-32602` instead of dying inside the SDK's
+/// typed parser. A well-shaped read forwards untouched; the
+/// handler owns the unknown-URI refusal.
+fn validate_read(object: &serde_json::Map<String, Value>) -> Result<(), &'static str> {
+    let Some(params) = object.get("params").filter(|p| p.is_object()) else {
+        return Err("resources/read requires a uri");
+    };
+    match params.get("uri").and_then(Value::as_str) {
+        Some(uri) if !uri.is_empty() => Ok(()),
+        _ => Err("resources/read requires a uri"),
+    }
 }
 
 /// Shape-normalize a `tools/call` frame: name → `""` if
@@ -425,12 +449,43 @@ mod tests {
 
     #[test]
     fn unknown_methods_are_method_not_found() {
-        match classify_str("{\"id\":1,\"jsonrpc\":\"2.0\",\"method\":\"resources/list\"}") {
+        match classify_str("{\"id\":1,\"jsonrpc\":\"2.0\",\"method\":\"prompts/list\"}") {
             Action::Respond(f) => {
                 assert_eq!(f["error"]["code"], METHOD_NOT_FOUND);
                 assert_eq!(f["error"]["message"], "method not found");
             }
             other => panic!("expected respond, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn uri_less_reads_are_invalid_params() {
+        for frame in [
+            "{\"id\":1,\"method\":\"resources/read\",\"params\":{}}",
+            "{\"id\":1,\"method\":\"resources/read\"}",
+            "{\"id\":1,\"method\":\"resources/read\",\"params\":{\"uri\":7}}",
+            "{\"id\":1,\"method\":\"resources/read\",\"params\":{\"uri\":\"\"}}",
+        ] {
+            match classify_str(frame) {
+                Action::Respond(f) => {
+                    assert_eq!(f["error"]["code"], INVALID_PARAMS);
+                    assert_eq!(f["error"]["message"], "resources/read requires a uri");
+                }
+                other => panic!("expected respond for {frame}, got {other:?}"),
+            }
+        }
+    }
+
+    #[test]
+    fn well_shaped_resources_frames_forward() {
+        for frame in [
+            "{\"id\":5,\"method\":\"resources/list\",\"params\":{\"_meta\":{}}}",
+            "{\"id\":6,\"method\":\"resources/read\",\"params\":{\"uri\":\"ui://qxet/store-manifest\",\"_meta\":{}}}",
+        ] {
+            match classify_str(frame) {
+                Action::Forward(_) => {}
+                other => panic!("expected forward for {frame}, got {other:?}"),
+            }
         }
     }
 

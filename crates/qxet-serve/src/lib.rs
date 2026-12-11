@@ -15,6 +15,7 @@
 //! in [`dispatch`], never app state, and are never relocated.
 
 pub mod a2a;
+pub mod app;
 pub mod card;
 pub mod config;
 pub mod dispatch;
