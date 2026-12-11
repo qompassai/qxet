@@ -89,7 +89,7 @@ fn a2a_card_and_task_round_trip() {
     // The card is served at the well-known path and names both faces.
     let (status, card) = http(BIND, "GET", "/.well-known/agent-card.json", None);
     assert_eq!(status, 200);
-    assert_eq!(card["name"], "Qxet");
+    assert_eq!(card["name"], "qxet-serve");
     assert_eq!(card["supportedInterfaces"].as_array().unwrap().len(), 2);
     assert!(
         card["supportedInterfaces"][1]["url"]

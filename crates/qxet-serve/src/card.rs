@@ -101,7 +101,7 @@ fn card_skills() -> Value {
 pub fn agent_card(a2a_url: Option<&str>) -> Value {
     let a2a_url = a2a_url.unwrap_or(crate::a2a::DEFAULT_URL);
     json!({
-        "name": "Qxet",
+        "name": mcp::SERVER_NAME,
         "description": "Content-addressed store for large binary artifacts (model weights, datasets, checkpoints): FastCDC content-defined chunking, every chunk addressed by SHA-256 and deduplicated, JSON manifests whose ID is the SHA-256 of their canonical form, and reads that rehash every chunk and fail closed. This card is a discovery record and capability manifest for catalogues, registries, and client-config generators; qxet-serve speaks MCP over stdio (modern era only, 2026-07-28) and A2A over HTTP JSON-RPC, both over the same operations as the qxet CLI.",
         "provider": {"organization": "Qompass AI", "url": "https://qompass.ai"},
         "version": env!("CARGO_PKG_VERSION"),
@@ -230,6 +230,16 @@ mod tests {
         assert!(!text.contains("\"pending\""));
         assert!(text.contains("2026-07-28"));
         assert_eq!(card["supportedInterfaces"].as_array().unwrap().len(), 2);
+    }
+
+    #[test]
+    fn card_name_is_the_live_server_name() {
+        // gunsmith verify compares the card name against the MCP
+        // serverInfo name (case-insensitively). The card once
+        // carried the display title "Qxet" against the live
+        // "qxet-serve" — the one-field disagreement of record.
+        let card = agent_card(None);
+        assert_eq!(card["name"], mcp::SERVER_NAME);
     }
 
     #[test]
