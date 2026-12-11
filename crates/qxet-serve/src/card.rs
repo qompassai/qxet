@@ -170,8 +170,6 @@ pub fn server_json() -> Value {
                     "about": "https://qompass.ai/about",
                     "contact": "mailto:map@qompass.ai",
                     "githubOrganization": "https://github.com/qompassai",
-                    "githubMaintainer": "https://github.com/PhaedrusFlow",
-                    "cratesIoMaintainer": "https://crates.io/users/PhaedrusFlow",
                     "orcid": "https://orcid.org/0000-0002-0302-4812",
                     "mcpCatalog": "https://qompass.ai/solutions/mcp-servers/",
                     "zenodoCommunity": "https://zenodo.org/communities/qompassai"
