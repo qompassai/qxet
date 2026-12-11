@@ -3,9 +3,9 @@
   "_meta": {
     "io.modelcontextprotocol.registry/publisher-provided": {
       "ai.qompass/generated-from": {
-        "date": "2026-12-09",
+        "date": "2026-12-11",
         "generator": "qxet-serve card (in-tree generator, from live tools/list)",
-        "sourceCommit": "cdc08fab60fb506049a7c188ad5ff0bc8ab963a5"
+        "sourceCommit": "35e19acfae41b5e1d4095d57c52d962171beafdf"
       },
       "ai.qompass/identity": {
         "about": "https://qompass.ai/about",
