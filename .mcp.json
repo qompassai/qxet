@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "qxet": {
+      "command": "/opt/qxet/bin/qxet-serve",
+      "args": [
+        "mcp"
+      ]
+    }
+  }
+}
