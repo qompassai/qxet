@@ -2,6 +2,9 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "_meta": {
     "io.modelcontextprotocol.registry/publisher-provided": {
+      "ai.qompass/qxet": {
+        "agentCard": ".well-known/agent-card.json"
+      },
       "ai.qompass/generated-from": {
         "date": "2026-12-11",
         "generator": "qxet-serve card (in-tree generator, from live tools/list)",
