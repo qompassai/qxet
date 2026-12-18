@@ -1,6 +1,8 @@
 ---
 name: qxet-store
 description: Store, retrieve, and list large binary artifacts with the qxet content-addressed store — via the qxet-serve MCP tools (store_init, store_put, store_get, store_list) or the qxet CLI. Use when you need to stash a model, dataset, or checkpoint so it is deduplicated, content-addressed, and verifiable, or fetch one back by its content ID.
+metadata:
+  content_label: sfw
 ---
 
 # Qxet store operations

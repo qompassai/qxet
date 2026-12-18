@@ -1,6 +1,8 @@
 ---
 name: qxet-integrity
 description: Verify a qxet store's integrity and collect its garbage — via the qxet-serve MCP tools store_verify, store_gc, and selftest (or the qxet CLI). Use when a store may be corrupt, before trusting artifacts read from it, when reclaiming space from unreferenced chunks, or when proving the store machinery itself is healthy.
+metadata:
+  content_label: sfw
 ---
 
 # Qxet integrity: verify, gc, selftest
