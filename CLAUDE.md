@@ -23,9 +23,12 @@ is the design of record.
   `list`/`verify`/`gc`), and `crates/qxet-serve` (the MCP server,
   `ai.qompass/qxet`, modern MCP era only). The CLI surface is
   preserved whole alongside the MCP surface.
-- Two in-repo skills document the tool surface: `skills/qxet-store`
-  (store/retrieve/list) and `skills/qxet-integrity` (verify, gc,
-  selftest). Use them before inventing a store workflow.
+- The tool surface's operator skill is the fleet registry skill
+  SK-0041 (`ai-mcp-mcp-skill-over-mcp-async-operate-qxet`). The
+  former in-repo skills (`skills/qxet-store`,
+  `skills/qxet-integrity`) were folded into it and retired
+  2026-12-20 (M-7: registry skill governs). Use SK-0041 before
+  inventing a store workflow.
 - `hf_xet/` and `data/` are reference fragments excluded from the
   workspace; they do not compile and nothing may depend on them.
 - Integrity is the product: never add a read path that skips hash
