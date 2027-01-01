@@ -32,6 +32,17 @@
         },
         "required": false,
         "uri": "https://qompass.ai/extensions/mcp-interface/v1"
+      },
+      {
+        "description": "This agent serves one MCP Apps surface: the store manifest, rendered at read time from the live server state and linked from the store_list tool via _meta.ui.resourceUri. Clients without the extension lose nothing; the tool's text result is identical either way.",
+        "params": {
+          "mimeTypes": [
+            "text/html;profile=mcp-app"
+          ],
+          "resourceUri": "ui://qxet/store-manifest"
+        },
+        "required": false,
+        "uri": "io.modelcontextprotocol/ui"
       }
     ],
     "pushNotifications": false,
