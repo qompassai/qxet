@@ -1,0 +1,6 @@
+{
+  "fixture": true,
+  "artifact_id": "qxet:1111111111111111111111111111111111111111111111111111111111111111",
+  "chunks": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+  "note": "the single chunk file beside this manifest contains bytes that do NOT hash to its name - a corrupted-chunk fixture"
+}

@@ -1,0 +1,10 @@
+name: ai_mcp_mcp_skill_over_mcp_async_operate_qxet
+title: Qxet — content-addressed artifact store
+description: The fleet's content-addressed store for large binary artifacts (model weights, datasets, checkpoints): FastCDC chunking, SHA-256-addressed deduplicated chunks, canonical-JSON manifests, hash-verified fail-closed reads. Faces: qxet CLI and qxet-serve (MCP modern era 2026-07-28 + A2A on 127.0.0.1:8735 + CLI verbs over one shared dispatch, tools store_init/store_put/store_get/store_list/store_verify/store_gc/selftest). XDG-conformant serve config, rootless by default; stores are user data resolved by the CLI's rule, never relocated.
+include_in_prompt: true
+availability:
+  confidential_vm: true
+  needs_speech: false
+skill_improvement:
+  managed: true
+  needs_review: true

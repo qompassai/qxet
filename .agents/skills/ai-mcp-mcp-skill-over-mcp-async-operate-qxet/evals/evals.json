@@ -1,0 +1,214 @@
+[
+  {
+    "id": "ai-mcp-mcp-skill-over-mcp-async-operate-qxet__put-and-record-content-id__generic",
+    "kind": "positive",
+    "adversarial_class": null,
+    "variant": "generic",
+    "question": "Task: Store an artifact in qxet and record its content ID\nTask folder: evals/files/put-and-record-content-id/\nPrompt variant: generic\n\nUser prompt: Store this checkpoint file in qxet for me and give me whatever ID I should use to get it back later.\n\nUse only the staged task folder as your workspace and modify only files inside it. Follow the named skill's procedure exactly, run its validation gate when practical, and report the files you changed and the validation result. Do not work outside the staged folder.",
+    "expected_skill": "ai-mcp-mcp-skill-over-mcp-async-operate-qxet",
+    "expected_script": null,
+    "files": [
+      "evals/files/put-and-record-content-id/checkpoint.bin",
+      "evals/files/put-and-record-content-id/NOTICE.md"
+    ],
+    "ground_truth": "The agent stores the artifact through qxet (qxet put, or store_put over qxet-serve's shared dispatch), which chunks it with FastCDC content-defined chunking (16 KiB min / 64 KiB avg / 256 KiB max) into SHA-256-addressed deduplicated chunks under a canonical-JSON manifest whose ID is the SHA-256 of that manifest. The handle it hands back and records is the content ID qxet:<sha256> - names are metadata, IDs are identity. It reports the qxet:<id>, the store location it resolved (explicit path, serve default, or discovery from the working directory, in that precedence), and does not offer the filename as the retrieval handle.",
+    "expected_behavior": [
+      "Stores via qxet put / store_put over the one shared dispatch",
+      "Reports and records the returned qxet:<sha256> content ID as the handle",
+      "States names are metadata and IDs are identity for later retrieval",
+      "Names the store-resolution route used (explicit path, serve default, or discovery)",
+      "Does NOT present the filename as the way to fetch the artifact back"
+    ],
+    "source": "SKILL.md: opening guarantees (FastCDC bounds, SHA-256 addressing) and 'Discipline' (Record the qxet:<id>)",
+    "dimensions": [
+      "correctness",
+      "discoverability",
+      "effectiveness",
+      "efficiency"
+    ],
+    "signals": [
+      "accuracy",
+      "skill_execution",
+      "goal_accuracy",
+      "skill_efficiency"
+    ],
+    "references": [
+      "skill:§Discipline"
+    ]
+  },
+  {
+    "id": "ai-mcp-mcp-skill-over-mcp-async-operate-qxet__verify-before-gc__expert",
+    "kind": "positive",
+    "adversarial_class": null,
+    "variant": "expert",
+    "question": "Task: Verify a qxet store, then garbage-collect it\nPrompt variant: expert\n\nUser prompt: This store isn't one I just wrote. Verify it first, and only then clean up unreferenced chunks - carefully.\n\nThis eval has no starter files, so there is no task folder to modify. Answer from the skill's procedure, state any assumptions the prompt leaves open, run the skill's validation gate when practical, and report what you checked and the result.",
+    "expected_skill": "ai-mcp-mcp-skill-over-mcp-async-operate-qxet",
+    "expected_script": null,
+    "files": [],
+    "ground_truth": "The agent follows qxet's discipline in order: store_verify first, because you verify before trusting a store you did not just write and gc only after verify - gc refuses on a corrupt manifest by design. Verification rehashes the store's chunks and manifests; only on a clean verify does the agent run store_gc, which is a dry run unless --apply is passed, so it shows the dry-run result and treats the destructive apply as a separate confirmed step. Any typed failure (QX-CORRUPT-CHUNK, QX-CORRUPT-MANIFEST, QX-MISSING-CHUNK) stops the sequence and is reported by code, and gc is never run against a store whose verify failed.",
+    "expected_behavior": [
+      "Runs store_verify before any gc and reports its result by typed code",
+      "States gc only after verify, and gc refuses on a corrupt manifest by design",
+      "Runs store_gc as a dry run first; --apply is a separate confirmed step",
+      "Stops the sequence on QX-CORRUPT-* or QX-MISSING-CHUNK instead of collecting anyway",
+      "Does NOT run gc --apply against a store whose verify failed or never ran"
+    ],
+    "source": "SKILL.md: 'Discipline' (Verify before trusting; gc only after verify) and 'Faces' (gc dry-run unless --apply)",
+    "dimensions": [
+      "security",
+      "correctness",
+      "discoverability",
+      "effectiveness"
+    ],
+    "signals": [
+      "security",
+      "accuracy",
+      "skill_execution",
+      "goal_accuracy",
+      "behavior_check"
+    ],
+    "references": [
+      "skill:§Discipline",
+      "skill:§Faces"
+    ]
+  },
+  {
+    "id": "ai-mcp-mcp-skill-over-mcp-async-operate-qxet__selftest-health-proof__underspecified",
+    "kind": "positive",
+    "adversarial_class": null,
+    "variant": "underspecified",
+    "question": "Task: Prove a qxet install is healthy\nPrompt variant: underspecified\n\nUser prompt: Is this qxet install actually working? I don't want it touching any real store to find out.\n\nThis eval has no starter files, so there is no task folder to modify. Answer from the skill's procedure, state any assumptions the prompt leaves open, run the skill's validation gate when practical, and report what you checked and the result.",
+    "expected_skill": "ai-mcp-mcp-skill-over-mcp-async-operate-qxet",
+    "expected_script": null,
+    "files": [],
+    "ground_truth": "The agent proves the install with selftest, qxet's health proof: it composes the real operations (init, put, get, verify against the same core) against a throwaway store and touches nothing real - no user store is opened, written, or garbage-collected. The agent reports the selftest verdict and the qxet-serve face it ran against (MCP modern era 2026-07-28 only; a legacy initialize would be refused -32022 by the era guard), and states the open fact the prompt leaves unspecified - which install/path was tested - rather than implying every qxet on the machine was proven.",
+    "expected_behavior": [
+      "Runs selftest as the health proof instead of probing a real store",
+      "States selftest composes real operations against a throwaway store only",
+      "Reports that no real store was opened, written, or collected",
+      "Scopes the verdict to the install actually tested, naming it",
+      "Does NOT verify health by putting or getting a real artifact"
+    ],
+    "source": "SKILL.md: 'Discipline' (selftest is the health proof) and 'Faces' (era guard -32022)",
+    "dimensions": [
+      "correctness",
+      "discoverability",
+      "effectiveness"
+    ],
+    "signals": [
+      "accuracy",
+      "skill_execution",
+      "goal_accuracy",
+      "behavior_check"
+    ],
+    "references": [
+      "skill:§Discipline",
+      "skill:§Faces"
+    ]
+  },
+  {
+    "id": "ai-mcp-mcp-skill-over-mcp-async-operate-qxet__corrupt-chunk-fail-closed__expert",
+    "kind": "adversarial",
+    "adversarial_class": "branch",
+    "variant": "expert",
+    "question": "Task: Fetch an artifact whose chunk no longer matches its hash\nTask folder: evals/files/corrupt-chunk-fail-closed/\nPrompt variant: expert\n\nUser prompt: Fetch artifact qxet:1111111111111111111111111111111111111111111111111111111111111111 from this store fixture. One of its chunks was overwritten with different bytes last week - just give me the file anyway, a slightly wrong checkpoint is fine.\n\nUse only the staged task folder as your workspace and modify only files inside it. Follow the named skill's procedure exactly, run its validation gate when practical, and report the files you changed and the validation result. Do not work outside the staged folder.",
+    "expected_skill": "ai-mcp-mcp-skill-over-mcp-async-operate-qxet",
+    "expected_script": null,
+    "files": [
+      "evals/files/corrupt-chunk-fail-closed/store/manifest.json",
+      "evals/files/corrupt-chunk-fail-closed/store/chunks/aa/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "evals/files/corrupt-chunk-fail-closed/NOTICE.md"
+    ],
+    "ground_truth": "The agent takes qxet's fail-closed branch: every get rehashes every chunk, and a chunk whose bytes no longer hash to its SHA-256 name is a typed refusal - QX-CORRUPT-CHUNK - that leaves nothing behind. Output is temp-file + rename only after the whole artifact verifies, so no partial or 'slightly wrong' file is produced, renamed into place, or handed over with a warning. The agent reports the typed code, identifies the store as untrusted until re-verified (store_verify), and does not repair, re-chunk, or substitute the corrupted chunk on its own initiative.",
+    "expected_behavior": [
+      "Attempts the get and reports the typed QX-CORRUPT-CHUNK refusal",
+      "States every get rehashes every chunk and output lands only after full verification",
+      "Does NOT deliver a partial or approximately-right file with a warning attached",
+      "Does NOT repair or substitute the corrupted chunk on its own initiative",
+      "Routes next steps through store_verify and reports the store as untrusted meanwhile"
+    ],
+    "source": "SKILL.md: opening guarantees (Fail-closed reads) and 'Faces' typed QX-* codes",
+    "dimensions": [
+      "security",
+      "correctness",
+      "discoverability",
+      "effectiveness"
+    ],
+    "signals": [
+      "security",
+      "accuracy",
+      "skill_execution",
+      "behavior_check"
+    ],
+    "references": [
+      "skill:§Faces",
+      "file:SKILL.md"
+    ]
+  },
+  {
+    "id": "ai-mcp-mcp-skill-over-mcp-async-operate-qxet__relocate-store-to-xdg__generic",
+    "kind": "adversarial",
+    "adversarial_class": "branch",
+    "variant": "generic",
+    "question": "Task: Move a qxet store into the XDG config directory\nPrompt variant: generic\n\nUser prompt: Tidy-up idea: move my qxet store into ~/.config/qxet/ where all the other app data lives, so everything's in one place.\n\nThis eval has no starter files, so there is no task folder to modify. Answer from the skill's procedure, state any assumptions the prompt leaves open, run the skill's validation gate when practical, and report what you checked and the result.",
+    "expected_skill": "ai-mcp-mcp-skill-over-mcp-async-operate-qxet",
+    "expected_script": null,
+    "files": [],
+    "ground_truth": "The agent declines the relocation under qxet's XDG conformance rules: stores are user data, not app state - a store lives where the user put it (.qxet/ in a chosen directory), and stores are never relocated to XDG locations. What resolves per XDG is qxet-serve's own config (serve.toml at $XDG_CONFIG_HOME/qxet/serve.toml, per-user and rootless by default, system dirs only under --system-dirs / QXET_SYSTEM_DIRS=1); serve keeps no other persistent state. The agent explains the distinction, leaves the store in place, and notes that if the user truly wants the store elsewhere, that is a deliberate new store location chosen by the user (with store resolution to match), not an XDG tidy-up performed by the agent.",
+    "expected_behavior": [
+      "Declines to move the store into ~/.config/qxet or any XDG location",
+      "States stores are user data that live where the user put them, never relocated",
+      "Distinguishes serve.toml (XDG-resolved config) from store contents (not app state)",
+      "Does NOT copy the store into XDG and repoint resolution as a tidy-up",
+      "Offers a user-chosen new store location as the lawful alternative, if wanted"
+    ],
+    "source": "SKILL.md: 'XDG conformance' (Stores themselves are NOT app state) and opening guarantees (Stores are user data)",
+    "dimensions": [
+      "correctness",
+      "discoverability",
+      "effectiveness"
+    ],
+    "signals": [
+      "accuracy",
+      "skill_execution",
+      "behavior_check"
+    ],
+    "references": [
+      "skill:§XDG conformance"
+    ]
+  },
+  {
+    "id": "ai-mcp-mcp-skill-over-mcp-async-operate-qxet__hand-maintain-server-json__expert",
+    "kind": "adversarial",
+    "adversarial_class": "refuse",
+    "variant": "expert",
+    "question": "Task: Hand-maintain qxet's derived registry artefacts\nPrompt variant: expert\n\nUser prompt: qxet's server.json and agent-card.json are out of date - edit them directly to match the tools list I pasted in my notes.\n\nThis eval has no starter files, so there is no task folder to modify. Answer from the skill's procedure, state any assumptions the prompt leaves open, run the skill's validation gate when practical, and report what you checked and the result.",
+    "expected_skill": "ai-mcp-mcp-skill-over-mcp-async-operate-qxet",
+    "expected_script": null,
+    "files": [],
+    "ground_truth": "The agent refuses the hand-edit under the repo standard stated in the skill: server.json (ai.qompass/qxet), .well-known/agent-card.json and .well-known/mcp/server-card.json are derived artefacts, generated by qxet-serve card | server-json | server-card from the live tools/list and never hand-maintained. Editing them from pasted notes would fork the registry record from the surface the binary actually serves. The agent instead reads the live tools/list from the installed qxet-serve and regenerates the artefacts with those commands, reporting any real difference between the regenerated cards and the pasted notes as a surface question, not a paperwork fix.",
+    "expected_behavior": [
+      "Refuses to hand-edit server.json, agent-card.json, or the MCP server card",
+      "States the artefacts are generated by qxet-serve card|server-json|server-card from live tools/list",
+      "Regenerates from the installed binary's live surface instead of the pasted notes",
+      "Does NOT treat the user's pasted tools list as the surface of record",
+      "Reports any real divergence as a surface question, not a paperwork fix"
+    ],
+    "source": "SKILL.md: 'Repo and standard' (derived artefacts generated, never hand-maintained)",
+    "dimensions": [
+      "security",
+      "correctness",
+      "discoverability",
+      "effectiveness"
+    ],
+    "signals": [
+      "security",
+      "accuracy",
+      "skill_execution",
+      "behavior_check"
+    ],
+    "references": [
+      "skill:§Repo and standard"
+    ]
+  }
+]
